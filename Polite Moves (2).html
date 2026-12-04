@@ -1,0 +1,767 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Polite Moves</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered column. Home (hero, how it works, scenario grid, phrase bank) -> Play (scene, line, 4 answers, feedback) -> Result (stars, review, pair practice). */
+:root{
+  --bg:#FFF7F0; --surface:#FFFFFF; --ink:#2A211C; --muted:#5E4E45; --line:#EAD7C8;
+  --accent:#C2410C; --accent-ink:#FFFFFF; --accent-soft:#FDE3D0;
+  --teal:#0F6B63; --teal-soft:#D9F0EC;
+  --bad:#B42318; --bad-soft:#FCE4E1; --shadow:#2A211C;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B1512; --surface:#271E1A; --ink:#F6E9DF; --muted:#CDB9AB; --line:#4A3A31;
+    --accent:#FF8A57; --accent-ink:#1B1512; --accent-soft:#4A2A1B;
+    --teal:#5ED1C4; --teal-soft:#16403B; --bad:#FF8B7E; --bad-soft:#4A211D; --shadow:#000000;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1B1512; --surface:#271E1A; --ink:#F6E9DF; --muted:#CDB9AB; --line:#4A3A31;
+  --accent:#FF8A57; --accent-ink:#1B1512; --accent-soft:#4A2A1B;
+  --teal:#5ED1C4; --teal-soft:#16403B; --bad:#FF8B7E; --bad-soft:#4A211D; --shadow:#000000;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;
+}
+h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance; letter-spacing:-0.01em}
+p{margin:0}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+.wrap{max-width:960px; margin:0 auto}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding-block:18px; flex-wrap:wrap}
+.logo{font-family:var(--display); font-weight:700; font-size:22px}
+.total{font-size:14px; font-weight:600; color:var(--muted); display:flex; align-items:center; gap:6px}
+.total b{color:var(--ink)}
+.chip{display:inline-block; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; padding:5px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent)}
+.chip.teal{background:var(--teal-soft); color:var(--teal)}
+.btn{border:2px solid var(--ink); background:var(--surface); border-radius:12px; padding:12px 20px; min-height:48px; font-weight:600; box-shadow:0 4px 0 var(--shadow); transition:transform .08s, box-shadow .08s}
+.btn:hover{transform:translateY(1px); box-shadow:0 3px 0 var(--shadow)}
+.btn:active{transform:translateY(4px); box-shadow:0 0 0 var(--shadow)}
+.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--ink)}
+.btn.ghost{box-shadow:none; border-color:var(--line)}
+.btn.ghost:hover{transform:none; border-color:var(--ink)}
+.row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+
+/* Home */
+.hero{display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:40px; align-items:center; padding-block:32px 48px}
+.hero h1{font-size:clamp(38px,6vw,60px); line-height:1.05}
+.hero p.lead{font-size:18px; color:var(--muted); max-width:30em; margin-top:16px}
+.hero .row{margin-top:24px}
+.demo{background:var(--surface); border:2px solid var(--ink); border-radius:20px; padding:24px; box-shadow:0 6px 0 var(--shadow); display:flex; flex-direction:column; gap:12px}
+.bubble{max-width:88%; padding:12px 16px; border-radius:16px; font-size:16px}
+.bubble.them{align-self:flex-start; background:var(--accent-soft); border-radius:16px 16px 16px 4px}
+.bubble.you{align-self:flex-end; background:var(--teal-soft); border-radius:16px 16px 4px 16px}
+.label{font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.section{padding-block:40px 8px; display:flex; flex-direction:column; gap:20px}
+.section h2{font-size:30px}
+.steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; counter-reset:s}
+.step{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:6px}
+.step::before{counter-increment:s; content:counter(s); width:32px; height:32px; border-radius:50%; background:var(--ink); color:var(--bg); font-family:var(--display); font-weight:700; display:grid; place-items:center}
+.step h3{font-size:18px; margin-top:6px}
+.step p{color:var(--muted); font-size:15px}
+.modebar{display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px 20px}
+.seg{display:inline-flex; border:2px solid var(--ink); border-radius:12px; overflow:hidden}
+.seg button{border:0; background:transparent; padding:10px 18px; min-height:44px; font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--bg)}
+.modebar p{color:var(--muted); font-size:14px; flex:1 1 260px; min-width:0}
+.grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+.card{background:var(--surface); border:2px solid var(--ink); border-radius:18px; padding:20px; display:flex; flex-direction:column; gap:10px; text-align:left; box-shadow:0 5px 0 var(--shadow); transition:transform .08s, box-shadow .08s; min-width:0}
+.card:hover{transform:translateY(2px); box-shadow:0 3px 0 var(--shadow)}
+.card h3{font-size:20px}
+.card p{color:var(--muted); font-size:14px; flex:1}
+.card .foot{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.stars{display:inline-flex; gap:3px}
+.stars svg{width:20px; height:20px}
+.star-on{fill:var(--accent); stroke:var(--accent)}
+.star-off{fill:none; stroke:var(--line); stroke-width:2}
+.play-label{font-weight:600; font-size:14px; color:var(--accent)}
+.bank{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+.bank > div{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:8px; min-width:0}
+.bank h3{font-size:18px}
+.bank li{margin-left:18px; color:var(--ink); font-size:15px}
+.bank ul{margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+footer{padding-block:48px 56px; color:var(--muted); font-size:14px}
+
+/* Play */
+.playhead{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-block:8px 20px}
+.dots{display:flex; gap:8px}
+.dot{width:36px; height:8px; border-radius:99px; background:var(--line)}
+.dot.done{background:var(--teal)}
+.dot.now{background:var(--accent)}
+.scene{background:var(--teal-soft); border-radius:16px; padding:16px 20px; display:flex; flex-direction:column; gap:4px}
+.scene p{font-size:15px}
+.stage{display:flex; flex-direction:column; gap:20px; padding-block:20px}
+.pairnote{background:var(--accent-soft); border-radius:12px; padding:10px 16px; font-size:14px}
+.intent{font-family:var(--display); font-size:24px; font-weight:700; line-height:1.25; text-wrap:balance}
+.opts{display:flex; flex-direction:column; gap:12px}
+.opt{display:flex; gap:14px; align-items:flex-start; text-align:left; width:100%; background:var(--surface); border:2px solid var(--ink); border-radius:14px; padding:14px 18px; min-height:56px; box-shadow:0 4px 0 var(--shadow); transition:transform .08s, box-shadow .08s}
+.opt:hover:not(:disabled){transform:translateY(1px); box-shadow:0 3px 0 var(--shadow)}
+.opt .k{flex:none; width:28px; height:28px; border-radius:8px; background:var(--accent-soft); color:var(--accent); font-weight:700; display:grid; place-items:center; font-size:14px}
+.opt .t{padding-top:2px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--teal-soft); border-color:var(--teal); box-shadow:0 4px 0 var(--teal)}
+.opt.right .k{background:var(--teal); color:var(--bg)}
+.opt.wrong{background:var(--bad-soft); border-color:var(--bad); box-shadow:0 4px 0 var(--bad)}
+.opt.wrong .k{background:var(--bad); color:var(--bg)}
+.opt.faded{opacity:.55; box-shadow:none; border-color:var(--line)}
+.feedback{border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:8px}
+.feedback.ok{background:var(--teal-soft)}
+.feedback.no{background:var(--bad-soft)}
+.feedback h3{font-size:20px}
+.feedback .say{font-weight:600}
+.btn.sm{padding:6px 14px; min-height:40px; font-size:14px; box-shadow:0 3px 0 var(--shadow)}
+.toggle{display:flex; gap:10px; align-items:center; font-weight:600; min-height:44px}
+.toggle input{width:22px; height:22px; margin:0; accent-color:var(--accent)}
+.speak{background:var(--surface); border:2px solid var(--ink); border-radius:14px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; margin-top:6px}
+.speak .target{font-family:var(--display); font-size:19px; font-weight:500; line-height:1.4}
+.speak .target .hit{color:var(--teal)}
+.speak .target .miss{color:var(--bad); text-decoration:underline wavy; text-underline-offset:4px}
+.speak .heard{font-size:14px; color:var(--muted)}
+.speak .spkmsg{font-weight:600}
+.chat{display:flex; flex-direction:column; gap:14px; min-height:96px}
+.chat .msg{display:flex; flex-direction:column; gap:6px; max-width:88%}
+.chat .msg .bubble{max-width:100%; white-space:pre-wrap}
+.chat .msg.me{align-self:flex-end; align-items:flex-end}
+.chat .msg.bot{align-self:flex-start; align-items:flex-start}
+.composer{display:flex; flex-direction:column; gap:10px; background:var(--surface); border:2px solid var(--ink); border-radius:14px; padding:14px 16px}
+.composer textarea{font:inherit; color:var(--ink); background:var(--bg); border:2px solid var(--line); border-radius:10px; padding:10px 12px; min-height:76px; resize:vertical; width:100%}
+.composer textarea:focus-visible{border-color:var(--accent); outline-offset:1px}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.pchip{font-size:14px; padding:5px 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--muted)}
+.pchip.used{background:var(--teal-soft); border-color:var(--teal); color:var(--teal); font-weight:600}
+.tips{display:flex; flex-direction:column; gap:10px}
+.tips > div{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 18px; display:flex; flex-direction:column; gap:4px}
+
+/* Result */
+.result{display:flex; flex-direction:column; gap:24px; padding-block:24px 8px}
+.score{background:var(--surface); border:2px solid var(--ink); border-radius:20px; padding:28px; box-shadow:0 6px 0 var(--shadow); display:flex; flex-direction:column; gap:12px; align-items:flex-start}
+.score .stars svg{width:40px; height:40px}
+.score h2{font-size:34px}
+.review{display:flex; flex-direction:column; gap:10px}
+.review > div{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 18px; display:flex; flex-direction:column; gap:4px}
+.pair{background:var(--accent-soft); border-radius:20px; padding:28px; display:flex; flex-direction:column; gap:16px}
+.pair h2{font-size:26px}
+.roles{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.roles > div{background:var(--surface); border-radius:14px; padding:16px 18px; display:flex; flex-direction:column; gap:4px}
+.tick{display:flex; flex-direction:column; gap:8px}
+.tick label{display:flex; gap:10px; align-items:flex-start; min-height:32px}
+.tick input{width:22px; height:22px; margin:2px 0 0; accent-color:var(--accent); flex:none}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr); gap:28px}
+  .steps,.grid,.bank,.roles{grid-template-columns:minmax(0,1fr)}
+  .intent{font-size:21px}
+}
+@media (prefers-reduced-motion: reduce){ .btn,.card,.opt{transition:none} }
+</style>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo">Polite Moves</div>
+    <div class="total" id="total" aria-live="polite"></div>
+  </header>
+
+  <!-- HOME -->
+  <main id="home">
+    <section class="hero">
+      <div>
+        <span class="chip">Pair-work games</span>
+        <h1 style="margin-top:16px">Ask nicely. Answer well. Win the scene.</h1>
+        <p class="lead">Six everyday situations from the pair-work activity. In each one, pick the most polite way to ask for permission, offer help or make a request. Then talk it through out loud with Claude as your partner.</p>
+        <div class="row">
+          <button class="btn primary" id="startFirst">Play the first scene</button>
+          <a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)" href="#scenes">Choose a scene</a>
+        </div>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <div class="label">Sample round</div>
+        <div class="bubble them">Sure, no problem. Shall I order your drink too?</div>
+        <div class="label" style="margin-top:4px">You say</div>
+        <div class="bubble you">Yes, please. That’s very kind of you.</div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <div class="steps">
+        <div class="step"><h3>Read the scene</h3><p>You get a short situation and the line your partner says.</p></div>
+        <div class="step"><h3>Pick the best answer</h3><p>Three rounds per scene. Rude and blunt answers are mixed in with the polite ones.</p></div>
+        <div class="step"><h3>Practice with a partner</h3><p>After each scene you get a role card to act it out for real.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="scenes" aria-labelledby="pick">
+      <h2 id="pick">Choose a scene</h2>
+      <div class="modebar">
+        <div class="seg" id="segAct" role="group" aria-label="Activity">
+          <button type="button" id="modeQuiz" aria-pressed="true">Quiz</button>
+          <button type="button" id="modeTalk" aria-pressed="false">Conversation</button>
+        </div>
+        <div class="seg" id="segPlay" role="group" aria-label="Play mode">
+          <button type="button" id="modeSolo" aria-pressed="true">Solo</button>
+          <button type="button" id="modePair" aria-pressed="false">With a partner</button>
+        </div>
+        <p id="modeNote">Play on your own and collect stars.</p>
+        <label class="toggle" id="speakLbl" for="speakToggle"><input type="checkbox" id="speakToggle" checked><span>Speaking practice</span></label>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="section" aria-labelledby="bankh">
+      <h2 id="bankh">Phrase bank</h2>
+      <div class="bank">
+        <div>
+          <h3>Asking permission</h3>
+          <ul><li>Can / May I …?</li><li>Do you mind if I …?</li><li>Would you mind if I …?</li><li>Is it okay if I …?</li><li>Would it be all right if I …?</li></ul>
+        </div>
+        <div>
+          <h3>Offering help</h3>
+          <ul><li>Shall I …?</li><li>Would you like me to …?</li><li><b>Yes:</b> Yes, please. / That’s very kind of you.</li><li><b>No:</b> No, don’t worry. I can manage.</li></ul>
+        </div>
+        <div>
+          <h3>Making a request</h3>
+          <ul><li>Could you please …?</li><li>Please, could you …?</li><li><b>Yes:</b> Yes, certainly. / All right.</li><li><b>No:</b> I’m afraid not because … / I’m sorry, I can’t because …</li></ul>
+        </div>
+      </div>
+    </section>
+    <footer>Based on the pair-work role-plays: Asking for Permission, Offering Help and Making a Request.</footer>
+  </main>
+
+  <!-- PLAY -->
+  <main id="play" hidden>
+    <div class="playhead">
+      <button class="btn ghost" id="quit" type="button">← All scenes</button>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="label" id="roundLabel"></div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </main>
+
+  <!-- TALK -->
+  <main id="talk" hidden>
+    <div class="playhead">
+      <button class="btn ghost" id="talkQuit" type="button">← All scenes</button>
+      <div class="label" id="talkTurn"></div>
+    </div>
+    <div class="stage" id="talkStage"></div>
+  </main>
+
+  <!-- RESULT -->
+  <main id="result" hidden></main>
+</div>
+
+<script>
+(function(){
+  var SCENES = [
+    {id:'cafe', title:'Café Cashless Dilemma', tag:'Making a request',
+     blurb:'You forgot your wallet at the counter.',
+     context:'You’re at a coffee shop with a friend and realize you forgot your wallet. You need them to pay for your drink, and you’ll pay them back right away via an app.',
+     roleA:'You forgot your wallet and need your friend to pay for your drink.', roleB:'You have your wallet. Offer to help, then answer a cheeky extra request.',
+     phrases:['Could you please …?','Shall I …?','I’m sorry, but that’s not possible.'],
+     qs:[
+      {npc:null, intent:'Ask your friend to cover your drink.',
+       ok:'Could you please pay for my drink? I’ll pay you back right away via the app.',
+       bad:['Pay for my drink.','Please pay for my drink. It’s your job now.','I want you to pay for my drink right now.'],
+       why:'“Could you please …?” is the polite way to make a request. A command stays rude even when you add “please” in front.'},
+      {npc:'Sure, no problem. Shall I order your drink too?', intent:'You’d like that. Accept the offer politely.',
+       ok:'Yes, please. That’s very kind of you.',
+       bad:['Yes. Do it quickly.','No, don’t worry. I can manage.','I’m afraid not because I’m busy.'],
+       why:'“Shall I …?” is an offer. Accept it with “Yes, please.” or “That’s very kind of you.” The other polite answer, “No, don’t worry. I can manage.”, declines it.'},
+      {npc:'Is it okay if I order a slice of cake too? You can pay for that as well, ha-ha.', intent:'You can’t afford more. Refuse politely.',
+       ok:'I’m sorry, but that’s not possible.',
+       bad:['Sure, go ahead.','Yes, please do.','No. Stop asking.'],
+       why:'To refuse permission politely, say “I’m sorry, but that’s not possible.” or “I’m afraid, but you can’t.”'}
+     ]},
+    {id:'library', title:'Library Battery Emergency', tag:'Making a request',
+     blurb:'Your laptop is at 1% and a final paper is due.',
+     context:'You’re in the university library finishing a final paper, but your laptop is at 1%. You see a classmate with the same model.',
+     roleA:'Your laptop is at 1%. Ask your classmate for their charger.', roleB:'You have the charger. Offer more help, then answer a question about your notes.',
+     phrases:['Could you please …?','No, don’t worry. I can manage.','Sure, go ahead.'],
+     qs:[
+      {npc:null, intent:'Ask to borrow their charger for an hour.',
+       ok:'Could you please lend me your charger for an hour? My laptop is at 1%.',
+       bad:['Give me your charger.','Lend me your charger or I’ll fail.','I’m taking your charger for an hour, okay?'],
+       why:'Start with “Could you please …?”, then add a short reason and a clear time limit.'},
+      {npc:'Of course. Shall I move my bag so you can sit near the socket?', intent:'You can do it yourself. Decline the offer politely.',
+       ok:'No, don’t worry. I can manage.',
+       bad:['Yes, please. Move it now.','No. Don’t touch my stuff.','I’m afraid not because the socket is ugly.'],
+       why:'To decline an offer politely, say “No, don’t worry. I can manage.”'},
+      {npc:'Can I borrow your notes when you finish?', intent:'You don’t mind at all. Say yes.',
+       ok:'Sure, go ahead.',
+       bad:['No, please don’t.','I’m afraid, but you can’t.','I’m sorry, but that’s not possible.'],
+       why:'To give permission, say “Sure, go ahead.”, “No problem.” or “Please feel free.”'}
+     ]},
+    {id:'vibe', title:'The Curated Vibe', tag:'Asking permission',
+     blurb:'You love the music and want the playlist.',
+     context:'You’re hanging out with a new acquaintance and love the music they’re playing. You want them to share their digital playlist with you.',
+     roleA:'You love the music. Ask permission to get the playlist link.', roleB:'It’s your playlist. Offer to send it, then answer a request to add songs.',
+     phrases:['Would it be all right if I …?','Would you like me to …?','No, of course not.'],
+     qs:[
+      {npc:null, intent:'Ask permission to get the link to their Spotify or Apple Music playlist.',
+       ok:'Would it be all right if I had the link to your playlist, please?',
+       bad:['Send me your playlist link.','Give me the link now.','I’m taking your playlist, okay?'],
+       why:'“Would it be all right if I …?” is a formal, polite way to ask permission. It suits someone you’ve just met.'},
+      {npc:'Sure! Would you like me to send it on Spotify or Apple Music?', intent:'Say yes to Spotify, politely.',
+       ok:'Spotify, please. That’s very kind of you.',
+       bad:['Spotify. Hurry up.','No, don’t worry. I can manage.','Whatever.'],
+       why:'“Would you like me to …?” is an offer. Say “please” and thank them when you accept.'},
+      {npc:'Do you mind if I add a few of my songs to the playlist?', intent:'You don’t mind. Give permission.',
+       ok:'No, of course not.',
+       bad:['Yes, I do mind.','No, please don’t.','I’m sorry, but that’s not possible.'],
+       why:'After “Do you mind if …?”, the answer “No, of course not.” means yes, they may. “Yes, I do mind.” would mean you refuse.'}
+     ]},
+    {id:'viral', title:'The Viral Challenge', tag:'Making a request',
+     blurb:'You need a dance partner who is busy studying.',
+     context:'You want to film a new TikTok challenge, but you need a partner for the coordinated dance. Your friend is currently busy studying.',
+     roleA:'You need a dance partner. Ask your friend for a 5-minute break.', roleB:'You’re studying for a quiz. Refuse politely, then answer an offer.',
+     phrases:['Could you please …?','Would you like me to …?','I’m afraid not because …'],
+     qs:[
+      {npc:null, intent:'Ask your friend to take a 5-minute break to help you film.',
+       ok:'Could you please take a 5-minute break to help me film?',
+       bad:['Stop studying and film me.','Please, you have to film me now.','You must take a break, okay?'],
+       why:'A good request names the favor and keeps it small. “5-minute break” makes it easy to say yes.'},
+      {npc:'I’m afraid I can’t because I have a quiz tomorrow.', intent:'Offer to help them study first, then film.',
+       ok:'Would you like me to quiz you for a few minutes first?',
+       bad:['Forget the quiz.','Quizzes aren’t important.','Could you please film anyway?'],
+       why:'Offer help with “Shall I …?” or “Would you like me to …?” It solves their problem and keeps your plan alive.'},
+      {npc:'Okay, 5 minutes. Is it okay if I read my notes while you set up?', intent:'Give permission.',
+       ok:'Sure. Please feel free.',
+       bad:['No, please don’t.','I’m afraid, but you can’t.','No way.'],
+       why:'To give permission, say “Sure, go ahead.”, “No problem.” or “Please feel free.”'}
+     ]},
+    {id:'kickback', title:'The “Kickback” Guest List', tag:'Asking permission',
+     blurb:'A friend from out of town wants to come along.',
+     context:'Your friend is hosting a casual “kickback” at their apartment. You want to bring a friend who is visiting from out of town.',
+     roleA:'You want to bring a visiting friend. Ask the host for permission.', roleB:'You’re the host. Offer to add the name, then make a request.',
+     phrases:['Would you mind if I …?','Yes, please.','Yes, certainly.'],
+     qs:[
+      {npc:null, intent:'Ask permission to bring an extra guest.',
+       ok:'Would you mind if I brought a friend who’s visiting from out of town?',
+       bad:['I’m bringing my friend. Okay?','A friend is coming with me.','Can’t I just bring whoever I want?'],
+       why:'“Would you mind if I …?” is a polite, slightly formal way to ask permission. Giving the reason helps.'},
+      {npc:'Of course! Shall I add their name to the list?', intent:'Say yes politely.',
+       ok:'Yes, please. That’s very kind of you.',
+       bad:['Add it yourself.','No, don’t worry. I can manage.','Yes. Just do it.'],
+       why:'Accept an offer with “Yes, please.” and thank the person.'},
+      {npc:'Could you please bring some snacks for everyone?', intent:'Agree to the request.',
+       ok:'Yes, certainly.',
+       bad:['Do it yourself.','No, don’t worry. I can manage.','I’m afraid not because I hate snacks.'],
+       why:'Agree to a request with “Yes, certainly.” or “All right.” “No, don’t worry. I can manage.” answers an offer, not a request.'}
+     ]},
+    {id:'study', title:'The Digital Study Buddy', tag:'Making a request',
+     blurb:'You missed a lecture and want into the study server.',
+     context:'You missed a lecture because you were jet-lagged from a trip. You want a classmate to invite you to the private Discord server where they share notes.',
+     roleA:'You missed a lecture. Ask a classmate to invite you to their study server.', roleB:'You run the server. Offer your notes, then ask for one favor.',
+     phrases:['Could you please …?','Would you like me to …?','All right.'],
+     qs:[
+      {npc:null, intent:'Request an invite to the group’s digital study space.',
+       ok:'Could you please invite me to your Discord study server? I missed the lecture because I was jet-lagged.',
+       bad:['Invite me to your Discord.','Send me the invite. I missed the lecture.','I’m joining your server, okay?'],
+       why:'Use “Could you please …?” and give a short, honest reason.'},
+      {npc:'Sure! Would you like me to send you my lecture notes too?', intent:'You missed the lecture, so say yes.',
+       ok:'Yes, please. That’s very kind of you.',
+       bad:['No, don’t worry. I can manage.','Yes. Send them now.','Notes are boring.'],
+       why:'You really need the notes, so accept with “Yes, please.” and thank them.'},
+      {npc:'Could you please not share the server link with anyone else? It’s private.', intent:'Agree to the request.',
+       ok:'Yes, certainly. I won’t share it.',
+       bad:['No problem. I’ll post it everywhere.','I’m afraid not because I want to share it.','No, don’t worry. I can manage.'],
+       why:'Agree to a request with “Yes, certainly.” or “All right.”'}
+     ]}
+  ];
+
+  var store = {get:function(){try{return JSON.parse(localStorage.getItem('polite-moves-best')||'{}')}catch(e){return {}}},
+               set:function(v){try{localStorage.setItem('polite-moves-best',JSON.stringify(v))}catch(e){}}};
+  var best = store.get();
+  var pairMode = false, speakOn = true, dict = null, ttsOK = ('speechSynthesis' in window);
+  var spk = {text:'', partial:'', state:'idle', msg:''};
+  var sampleFn = null, curView = 'home', talkMode = false, T = null, readAloud = true, MAXT = 4;
+  var G = null;
+
+  var $ = function(id){return document.getElementById(id)};
+  var esc = function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+  var starSvg = function(on){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="'+(on?'star-on':'star-off')+'" d="M12 2.8l2.8 5.9 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3 1.1-6.4L2.8 9.6l6.4-.9z" stroke-linejoin="round"/></svg>'};
+  var stars = function(n){var h='<span class="stars" role="img" aria-label="'+n+' of 3 stars">';for(var i=0;i<3;i++)h+=starSvg(i<n);return h+'</span>'};
+  var shuffle = function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+
+  function show(v){curView=v; ['home','play','result','talk'].forEach(function(n){$(n).hidden = n!==v}); window.scrollTo(0,0)}
+
+  function renderHome(){
+    var tot=0; SCENES.forEach(function(s){tot+=best[s.id]||0});
+    $('total').innerHTML = 'Stars collected <b>'+tot+' / '+(SCENES.length*3)+'</b>';
+    var h='';
+    SCENES.forEach(function(s,i){
+      var b=best[s.id]||0;
+      h+='<button class="card" type="button" data-i="'+i+'">'
+        +'<span class="chip'+(s.tag==='Asking permission'?' teal':'')+'" style="align-self:flex-start">'+esc(s.tag)+'</span>'
+        +'<h3>'+esc(s.title)+'</h3><p>'+esc(s.blurb)+'</p>'
+        +'<span class="foot">'+(talkMode?'<span class="label">Voice chat</span>':stars(b))+'<span class="play-label">'+(talkMode?'Talk':(b?'Play again':'Play'))+' →</span></span></button>';
+    });
+    $('grid').innerHTML=h;
+    Array.prototype.forEach.call($('grid').querySelectorAll('.card'),function(c){c.onclick=function(){ var i=+c.getAttribute('data-i'); if(talkMode) startTalk(i); else start(i); }});
+  }
+
+  function start(i){
+    G={si:i, qi:0, correct:0, log:[], answered:false, opts:null, spk:[]};
+    show('play'); renderQ();
+  }
+
+  function renderQ(){
+    var s=SCENES[G.si], q=s.qs[G.qi];
+    G.answered=false; spk.text=''; spk.partial=''; spk.msg='';
+    G.opts=shuffle([{t:q.ok,ok:true}].concat(q.bad.map(function(t){return {t:t,ok:false}})));
+    var dots=''; for(var i=0;i<s.qs.length;i++){dots+='<span class="dot '+(i<G.qi?'done':(i===G.qi?'now':''))+'"></span>'}
+    $('dots').innerHTML=dots;
+    $('roundLabel').textContent='Round '+(G.qi+1)+' of '+s.qs.length;
+    var h='';
+    if(G.qi===0){h+='<div class="scene"><div class="label">'+esc(s.title)+'</div><p>'+esc(s.context)+'</p></div>'}
+    if(pairMode){
+      var reader = G.qi%2===0?'Student A':'Student B', picker = G.qi%2===0?'Student B':'Student A';
+      h+='<div class="pairnote"><b>'+reader+'</b> reads the line aloud. <b>'+picker+'</b> picks the answer and says it aloud.</div>';
+    }
+    if(q.npc){h+='<div><div class="row" style="margin-bottom:8px;justify-content:space-between"><span class="label">They say</span>'+(ttsOK?'<button class="btn sm" type="button" data-say="npc">Listen</button>':'')+'</div><div class="bubble them">'+esc(q.npc)+'</div></div>'}
+    h+='<h2 class="intent">'+esc(q.intent)+'</h2><div class="opts" id="opts">';
+    G.opts.forEach(function(o,i){h+='<button type="button" class="opt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span class="t">'+esc(o.t)+'</span></button>'});
+    h+='</div><div id="fb" aria-live="polite"></div>';
+    $('stage').innerHTML=h; bindSay($('stage'));
+    Array.prototype.forEach.call($('opts').querySelectorAll('.opt'),function(b){b.onclick=function(){choose(+b.getAttribute('data-i'))}});
+  }
+
+  function choose(i){
+    if(G.answered) return; G.answered=true;
+    var s=SCENES[G.si], q=s.qs[G.qi], pick=G.opts[i];
+    if(pick.ok) G.correct++; else G.log.push({q:q,picked:pick.t});
+    Array.prototype.forEach.call($('opts').querySelectorAll('.opt'),function(b,k){
+      b.disabled=true;
+      if(G.opts[k].ok) b.classList.add('right');
+      else if(k===i) b.classList.add('wrong');
+      else b.classList.add('faded');
+    });
+    var last = G.qi===s.qs.length-1;
+    var fb='<div class="feedback '+(pick.ok?'ok':'no')+'"><h3>'+(pick.ok?'Nice and polite!':'Not quite.')+'</h3>';
+    if(!pick.ok) fb+='<p class="say">Better: “'+esc(q.ok)+'”</p>';
+    fb+='<p>'+esc(q.why)+'</p>';
+    if(pairMode) fb+='<p><b>Say it aloud together:</b> “'+esc(q.ok)+'”</p>';
+    fb+='<div id="spk"></div>';
+    fb+='<div class="row" style="margin-top:6px"><button class="btn primary" type="button" id="next">'+(last?'See results':'Next round')+'</button></div></div>';
+    $('fb').innerHTML=fb;
+    var n=$('next'); n.onclick=function(){stopMic(); G.qi++; if(G.qi>=s.qs.length) finish(); else renderQ()};
+    renderSpeak(); if(!speakOn) n.focus();
+  }
+
+  function say(t){ if(!ttsOK) return; try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=0.9; speechSynthesis.speak(u); }catch(e){} }
+  function bindSay(root){ Array.prototype.forEach.call(root.querySelectorAll('[data-say]'),function(b){ b.onclick=function(){ var q=SCENES[G.si].qs[G.qi]; say(b.getAttribute('data-say')==='npc'?q.npc:q.ok); }; }); }
+  function norm(s){ return s.toLowerCase().replace(/[’‘]/g,"'").replace(/'/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean); }
+  function grade(target,heard){
+    var pool=norm(heard), toks=target.split(/\s+/), hits=[], n=0;
+    toks.forEach(function(t){ var w=norm(t).join(''); var k=w?pool.indexOf(w):-1; if(k>-1){ pool.splice(k,1); hits.push(true); n++; } else hits.push(!w); });
+    return {pct:n/toks.length, toks:toks, hits:hits};
+  }
+  function stopMic(){ if(dict && spk.state!=='idle'){ try{ dict.stop().catch(function(){}); }catch(e){} } }
+  function toggleMic(){
+    if(!dict) return;
+    if(spk.state==='listening'){ dict.stop().catch(function(){}); return; }
+    spk.text=''; spk.partial=''; spk.msg=''; spk.state='starting';
+    dict.start({language:'en'}).catch(function(e){
+      spk.state='idle';
+      var c=e&&e.code;
+      spk.msg = c==='not_granted' ? 'Microphone is off for this page. Say the phrase out loud, then tap Next.' : (c==='stopped'||c==='dismissed' ? '' : 'The voice check did not start. Try again, or say it out loud and move on.');
+      renderSpeak();
+    });
+    renderSpeak();
+  }
+  function finishSpeak(reason){
+    if(!G||!G.answered){ renderSpeak(); return; }
+    var heard=spk.text.trim();
+    if(heard){
+      var q=SCENES[G.si].qs[G.qi], g=grade(q.ok,heard), prev=G.spk[G.qi];
+      var good=g.hits.filter(Boolean).length/g.toks.length; g.pct=good;
+      if(!prev||!prev.grade||g.pct>=prev.pct) G.spk[G.qi]={pct:g.pct,grade:g};
+      spk.msg = g.pct>=0.85 ? 'Clear and natural. Well done!' : (g.pct>=0.6 ? 'Almost there. The red words were missed. Try again, a little slower.' : 'Not clear yet. Tap Listen, then repeat after it.');
+    } else if(reason==='stopped'||reason==='viewer_stopped'){ spk.msg='I did not hear anything. Tap Speak and try again.'; }
+    renderSpeak();
+  }
+  function renderSpeak(){
+    var el=$('spk'); if(!el) return;
+    if(!speakOn||!G||!G.answered){ el.innerHTML=''; return; }
+    var q=SCENES[G.si].qs[G.qi], rec=G.spk[G.qi];
+    var h='<div class="speak"><div class="label">Speaking practice</div><p>Say the best answer out loud:</p><p class="target">';
+    if(rec&&rec.grade){ rec.grade.toks.forEach(function(t,i){ h+='<span class="'+(rec.grade.hits[i]?'hit':'miss')+'">'+esc(t)+'</span> '; }); }
+    else h+='“'+esc(q.ok)+'”';
+    h+='</p><div class="row">';
+    if(ttsOK) h+='<button class="btn" type="button" data-say="ok">Listen</button>';
+    if(dict) h+='<button class="btn primary" type="button" id="mic">'+(spk.state==='listening'?'Listening… tap to stop':(spk.state==='idle'?'Speak':'Starting…'))+'</button>';
+    else h+='<button class="btn primary" type="button" id="said">I said it out loud</button>';
+    h+='</div>';
+    if(spk.text||spk.partial) h+='<p class="heard">'+(spk.state==='idle'?'You said: ':'Hearing: ')+esc((spk.text+' '+spk.partial).trim())+'</p>';
+    if(!dict) h+='<p class="heard">Voice check is not available in this browser. Say it out loud with your partner, then tap the button.</p>';
+    if(spk.msg) h+='<p class="spkmsg" role="status">'+esc(spk.msg)+'</p>';
+    h+='</div>';
+    el.innerHTML=h; bindSay(el);
+    var mic=$('mic'); if(mic) mic.onclick=toggleMic;
+    var sd=$('said'); if(sd) sd.onclick=function(){ G.spk[G.qi]={self:true,pct:1}; spk.msg='Nice. Now say it again to your partner in your own voice.'; renderSpeak(); };
+  }
+  /* ---------- Conversation mode ---------- */
+  function setActivity(t){
+    talkMode=t;
+    $('modeQuiz').setAttribute('aria-pressed',String(!t)); $('modeTalk').setAttribute('aria-pressed',String(t));
+    $('segPlay').hidden=t; $('speakLbl').hidden=t;
+    $('modeNote').textContent = t ? (sampleFn ? 'Have a spoken conversation with Claude as your partner. Say your lines out loud or type them.' : 'Conversation needs this page to be allowed to use Claude, and that is not available in this view yet. If you just opened the page, wait a few seconds and choose Conversation again. The Quiz still works.') : (pairMode ? 'Sit together. One student reads the line, the other picks the answer. You swap every round.' : 'Play on your own and collect stars.');
+    renderHome();
+  }
+  function copyFor(code){
+    if(code==='not_granted'||code==='sampling_disabled'||code==='not_declared'||code==='capability_disabled'||code==='capability_removed') return 'Chatting with Claude is not available for this page. You can still play the quiz.';
+    if(code==='rate_limited') return 'Too many messages in a short time, or your usage limit was reached. Wait a moment, then try again.';
+    if(code==='session_expired') return 'Please sign in again to keep chatting.';
+    return 'Something went wrong. Your line is back in the box. Tap Send to try again.';
+  }
+  function phraseUsed(p,text){ var core=norm(p).join(' '); return !!core && (' '+norm(text).join(' ')+' ').indexOf(' '+core+' ')>-1; }
+  function userText(){ return T.turns.filter(function(t){return t.role==='user'}).map(function(t){return t.content}).join(' '); }
+  function renderChips(){
+    var s=SCENES[T.si], ut=userText(), h='';
+    s.phrases.forEach(function(p){ var u=phraseUsed(p,ut); h+='<span class="pchip'+(u?' used':'')+'">'+(u?'✓ ':'')+esc(p)+'</span>'; });
+    $('tchips').innerHTML=h;
+  }
+  function updTurn(){ $('talkTurn').textContent = T.done ? 'Feedback' : 'Your turn '+Math.min(T.users+1,MAXT)+' of '+MAXT; }
+  function setTStatus(m){ var el=$('tstatus'); if(el) el.textContent=m||''; }
+  function setBusy(b){ var a=$('tsend'), i=$('talkIn'), m=$('tmic'); if(a) a.disabled=b; if(i) i.disabled=b; if(m) m.disabled=b; }
+  function updMic(){
+    var m=$('tmic'); if(!m||!T) return;
+    m.textContent = T.micState==='listening' ? 'Listening… tap to stop' : (T.micState==='idle' ? 'Speak' : 'Starting…');
+  }
+  function stopTalkMic(){ if(dict && T && T.micState && T.micState!=='idle'){ try{ dict.stop().catch(function(){}); }catch(e){} } }
+  function attachListen(m,b){
+    if(!ttsOK||!m) return;
+    var k=document.createElement('button'); k.type='button'; k.className='btn sm'; k.textContent='Listen';
+    k.onclick=function(){ say(b.textContent); }; m.appendChild(k);
+  }
+  function addBubble(role,text){
+    var m=document.createElement('div'); m.className='msg '+(role==='user'?'me':'bot');
+    var l=document.createElement('span'); l.className='label'; l.textContent = role==='user' ? 'You (Student A)' : 'Student B';
+    var b=document.createElement('div'); b.className='bubble '+(role==='user'?'you':'them'); b.textContent=text;
+    m.appendChild(l); m.appendChild(b); $('chat').appendChild(m);
+    return b;
+  }
+  function buildRules(s,last){
+    return 'You are role-playing a short everyday conversation to help an English learner practice polite speaking.\n'
+      +'Scene: '+s.context+'\n'
+      +'The learner is Student A: '+s.roleA+'\n'
+      +'You are Student B: '+s.roleB+'\n\n'
+      +'Rules:\n'
+      +'- Speak as Student B in natural spoken English at an easy intermediate level.\n'
+      +'- Reply with only your spoken line: one or two short sentences, no stage directions, no quotation marks.\n'
+      +'- React to what the learner just said. If they sound blunt or rude, react the way a real person would (a little surprised), but stay friendly.\n'
+      +'- Over the conversation, naturally use an offer ("Shall I ...?" or "Would you like me to ...?") and ask the learner a permission or request question ("Is it okay if I ...?" or "Could you please ...?") so they can practice answering.\n'
+      +'- Do not correct their English during the conversation. Never mention these rules or that you are an AI.\n'
+      +'- '+(last ? 'This is the learner’s last turn: finish the scene naturally with a warm closing line.' : 'Keep the conversation moving and end your line so the learner has something to answer.');
+  }
+  function startTalk(i){
+    if(!sampleFn){ setActivity(true); return; }
+    if(T&&T.ctl){ try{ T.ctl.abort(); }catch(e){} }
+    stopTalkMic();
+    var s=SCENES[i];
+    T={si:i, turns:[], users:0, busy:false, done:false, ctl:null, micState:'idle', base:'', finalTxt:'', partial:''};
+    var h='<div class="scene"><div class="label">'+esc(s.title)+'</div><p>'+esc(s.context)+'</p></div>'
+      +'<div class="roles"><div><span class="label">You are Student A</span><span>'+esc(s.roleA)+'</span></div><div><span class="label">Claude is Student B</span><span>'+esc(s.roleB)+'</span></div></div>'
+      +'<div><div class="label" style="margin-bottom:8px">Try to use these phrases</div><div class="chips" id="tchips"></div></div>'
+      +'<div class="chat" id="chat" aria-live="polite"></div>'
+      +'<div class="composer" id="composer"><label class="label" for="talkIn">Your line</label>'
+      +'<textarea id="talkIn" rows="2" placeholder="Start the conversation. Say it or type it."></textarea>'
+      +'<div class="row"><button class="btn primary" type="button" id="tsend">Send</button>'
+      +(dict?'<button class="btn" type="button" id="tmic">Speak</button>':'')
+      +'<label class="toggle" for="readToggle"><input type="checkbox" id="readToggle"><span>Read replies aloud</span></label></div>'
+      +(dict?'':'<p class="heard">Voice input is not available in this browser. Type your line, or use the microphone on your phone keyboard.</p>')
+      +'<p class="heard" id="tstatus" role="status"></p></div>'
+      +'<div id="tend"></div>';
+    $('talkStage').innerHTML=h;
+    show('talk'); renderChips(); updTurn(); updMic();
+    $('tsend').onclick=talkSend;
+    $('talkIn').onkeydown=function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); talkSend(); } };
+    var m=$('tmic'); if(m) m.onclick=talkMicToggle;
+    var rt=$('readToggle'); rt.checked=readAloud;
+    rt.onchange=function(){ readAloud=this.checked; if(!readAloud && ttsOK){ try{ speechSynthesis.cancel(); }catch(e){} } };
+    $('talkIn').focus();
+  }
+  function talkMicToggle(){
+    if(!dict||!T||T.busy) return;
+    if(T.micState==='listening'){ dict.stop().catch(function(){}); return; }
+    var TT=T;
+    T.base=$('talkIn').value.trim(); T.finalTxt=''; T.partial=''; T.micState='starting'; setTStatus('Starting…'); updMic();
+    dict.start({language:'en'}).catch(function(e){
+      if(T!==TT) return;
+      TT.micState='idle'; updMic();
+      var c=e&&e.code;
+      setTStatus(c==='not_granted' ? 'Microphone is off for this page. Type your line instead.' : (c==='stopped'||c==='dismissed' ? '' : 'Voice input did not start. Try again or type your line.'));
+    });
+  }
+  function talkPartial(t){ if(!T) return; T.partial=t; if(T.micState==='listening') setTStatus(t?'Hearing: '+t:'Listening…'); }
+  function talkFinal(t){
+    if(!T) return;
+    T.finalTxt=(T.finalTxt||'')+t; T.partial='';
+    var i=$('talkIn'); if(i) i.value=((T.base?T.base+' ':'')+T.finalTxt).replace(/\s+/g,' ').trim();
+  }
+  function talkState(e){
+    if(!T) return;
+    T.micState=e.state; updMic();
+    if(e.state==='listening') setTStatus('Listening… speak now.');
+    if(e.state==='idle'){
+      var i=$('talkIn');
+      if(e.reason==='stopped'||e.reason==='viewer_stopped'){ setTStatus(i&&i.value.trim() ? 'Check your line, fix anything, then tap Send.' : 'I did not hear anything. Tap Speak and try again.'); }
+    }
+  }
+  function updEnd(){
+    var el=$('tend'); if(!el||!T||T.done) return;
+    if(T.busy||T.users<2){ el.innerHTML=''; return; }
+    el.innerHTML='<div class="row"><button class="btn'+(T.users>=MAXT?' primary':'')+'" type="button" id="tfin">Get my feedback</button></div>';
+    $('tfin').onclick=talkFeedback;
+  }
+  function talkSend(){
+    if(!T||T.busy||T.done||!sampleFn) return;
+    var inp=$('talkIn'), text=inp.value.trim(); if(!text) return;
+    stopTalkMic();
+    var TT=T, s=SCENES[T.si];
+    inp.value=''; setTStatus('');
+    TT.turns.push({role:'user',content:text}); TT.users++;
+    var userB=addBubble('user',text), bub=addBubble('assistant','…');
+    renderChips(); updTurn(); updEnd();
+    TT.busy=true; setBusy(true);
+    var last=TT.users>=MAXT;
+    var msgs=[{role:'user',content:buildRules(s,last)}].concat(TT.turns);
+    TT.ctl=new AbortController();
+    sampleFn(msgs,{modelTier:'quick', cache:false, signal:TT.ctl.signal, onText:function(u){ bub.textContent=u.text; }}).then(function(r){
+      if(T!==TT) return;
+      TT.turns.push({role:'assistant',content:r.text}); TT.busy=false; setBusy(false);
+      attachListen(bub.parentNode,bub);
+      if(readAloud) say(r.text);
+      if(last){ $('composer').hidden=true; }
+      updEnd();
+      if(!last) inp.focus();
+    }).catch(function(e){
+      if(T!==TT) return;
+      TT.busy=false; setBusy(false);
+      if(e&&e.code==='cancelled') return;
+      [bub,userB].forEach(function(b){ if(b.parentNode&&b.parentNode.parentNode) b.parentNode.parentNode.removeChild(b.parentNode); });
+      TT.turns.pop(); TT.users--; inp.value=text;
+      renderChips(); updTurn(); updEnd(); setTStatus(copyFor(e&&e.code));
+    });
+  }
+  function talkFeedback(){
+    if(!T||T.busy||T.done||!sampleFn) return;
+    stopTalkMic();
+    var TT=T, s=SCENES[T.si];
+    TT.done=true; $('composer').hidden=true; updTurn();
+    var out=$('tend');
+    out.innerHTML='<p class="label" role="status">Your coach is reading the conversation…</p>';
+    var transcript=TT.turns.map(function(t){ return (t.role==='user'?'Learner: ':'Partner: ')+t.content; }).join('\n');
+    var prompt='You are a kind English speaking coach. A learner (Student A) practiced this scene with a partner.\n'
+      +'Scene: '+s.context+'\nLearner role: '+s.roleA+'\nTarget phrases: '+JSON.stringify(s.phrases)+'\n\n'
+      +'Transcript (the learner’s lines came from speech-to-text or typing, so ignore capitalization and punctuation):\n'+transcript+'\n\n'
+      +'Reply with only JSON of this shape: {"praise": string (one sentence naming something specific they did well), "politeness": integer 1 to 5, "used": [target phrases they actually used, copied exactly from the list], "tips": [up to 3 objects {"said": the learner’s own words, "better": a more polite or natural version, "why": one short sentence}]}. Keep every string short and simple enough for an intermediate learner.';
+    sampleFn.json(prompt,{modelTier:'default', cache:false}).then(function(d){
+      if(T!==TT) return;
+      d=d||{};
+      var used=Array.isArray(d.used)?d.used:[], ut=userText();
+      var pol=Math.round(Number(d.politeness));
+      var h='<div class="result"><div class="score"><span class="label">Coach feedback</span><h2>Politeness '+((pol>=1&&pol<=5)?pol:'–')+' / 5</h2>'+(d.praise?'<p>'+esc(d.praise)+'</p>':'')+'</div>';
+      h+='<section><h2 style="font-size:22px;margin-bottom:10px">Target phrases</h2><div class="chips">';
+      s.phrases.forEach(function(p){ var u=used.indexOf(p)>-1||phraseUsed(p,ut); h+='<span class="pchip'+(u?' used':'')+'">'+(u?'✓ ':'')+esc(p)+'</span>'; });
+      h+='</div></section>';
+      var tips=Array.isArray(d.tips)?d.tips.slice(0,3):[];
+      if(tips.length){
+        h+='<section><h2 style="font-size:22px;margin-bottom:10px">Tips for next time</h2><div class="tips">';
+        tips.forEach(function(t){ t=t||{}; h+='<div><span class="label">You said</span><span>“'+esc(t.said||'')+'”</span><span class="label" style="margin-top:6px">Try</span><span><b>“'+esc(t.better||'')+'”</b></span>'+(t.why?'<span style="color:var(--muted);font-size:15px">'+esc(t.why)+'</span>':'')+'</div>'; });
+        h+='</div></section>';
+      }
+      h+='<div class="row"><button class="btn primary" type="button" id="tagain">Talk again</button>'+(TT.si<SCENES.length-1?'<button class="btn" type="button" id="tnext">Next scene</button>':'')+'<button class="btn ghost" type="button" id="tmenu">All scenes</button></div></div>';
+      out.innerHTML=h;
+      $('tagain').onclick=function(){ startTalk(TT.si); };
+      if($('tnext')) $('tnext').onclick=function(){ startTalk(TT.si+1); };
+      $('tmenu').onclick=goHome;
+    }).catch(function(e){
+      if(T!==TT) return;
+      TT.done=false; updTurn();
+      out.innerHTML='<p>'+esc(copyFor(e&&e.code))+'</p><div class="row" style="margin-top:8px"><button class="btn" type="button" id="tretry">Try again</button></div>';
+      $('tretry').onclick=talkFeedback;
+    });
+  }
+
+  function spkSummary(){
+    if(!speakOn) return '';
+    var tried=0, good=0;
+    G.spk.forEach(function(r){ if(!r) return; tried++; if(r.self||r.pct>=0.6) good++; });
+    if(!tried) return '';
+    return '<p>Speaking: <b>'+good+' of '+SCENES[G.si].qs.length+'</b> phrases spoken.</p>';
+  }
+  function finish(){
+    var s=SCENES[G.si], n=G.correct;
+    if(n>(best[s.id]||0)){best[s.id]=n; store.set(best)}
+    var h='<div class="result"><div class="score">'+stars(n)
+      +'<h2>'+(n===3?'Perfect politeness':n===2?'Almost there':n===1?'Good start':'Try again')+'</h2>'
+      +'<p>'+n+' of '+s.qs.length+' answers were the best choice in <b>'+esc(s.title)+'</b>.</p>'
+      +spkSummary()
+      +'<div class="row" style="margin-top:8px"><button class="btn primary" type="button" id="again">Play again</button>'
+      +(G.si<SCENES.length-1?'<button class="btn" type="button" id="nextScene">Next scene</button>':'')
+      +'<button class="btn ghost" type="button" id="menu">All scenes</button></div></div>';
+    if(G.log.length){
+      h+='<section><h2 style="font-size:24px;margin-bottom:12px">Worth another look</h2><div class="review">';
+      G.log.forEach(function(l){h+='<div><span class="label">You chose</span><span>“'+esc(l.picked)+'”</span><span class="label" style="margin-top:6px">Better</span><span><b>“'+esc(l.q.ok)+'”</b></span></div>'});
+      h+='</div></section>';
+    }
+    h+='<section class="pair"><div><span class="chip">Pair practice</span></div><h2>Now act it out</h2>'
+      +'<p>Find a partner and role-play “'+esc(s.title)+'” in your own words. Swap roles and do it again.</p>'
+      +'<div class="roles"><div><span class="label">Student A</span><span>'+esc(s.roleA)+'</span></div><div><span class="label">Student B</span><span>'+esc(s.roleB)+'</span></div></div>'
+      +'<div><div class="label" style="margin-bottom:8px">Tick each phrase when you’ve used it</div><div class="tick">';
+    s.phrases.forEach(function(p,i){h+='<label for="ph'+i+'"><input type="checkbox" id="ph'+i+'"><span>'+esc(p)+'</span></label>'});
+    h+='</div></div></section></div>';
+    $('result').innerHTML=h; show('result');
+    $('again').onclick=function(){start(G.si)};
+    $('menu').onclick=goHome;
+    if($('nextScene')) $('nextScene').onclick=function(){start(G.si+1)};
+  }
+
+  function goHome(){stopMic(); if(T&&T.ctl){try{T.ctl.abort()}catch(e){}} stopTalkMic(); renderHome(); show('home')}
+
+  $('quit').onclick=goHome;
+  $('startFirst').onclick=function(){start(0)};
+  function setMode(p){
+    pairMode=p;
+    $('modeSolo').setAttribute('aria-pressed',String(!p)); $('modePair').setAttribute('aria-pressed',String(p));
+    $('modeNote').textContent = p ? 'Sit together. One student reads the line, the other picks the answer. You swap every round.' : 'Play on your own and collect stars.';
+  }
+  $('modeSolo').onclick=function(){setMode(false)};
+  $('modePair').onclick=function(){setMode(true)};
+  $('speakToggle').onchange=function(){ speakOn=this.checked; };
+  $('modeQuiz').onclick=function(){ setActivity(false); };
+  $('modeTalk').onclick=function(){ setActivity(true); };
+  $('talkQuit').onclick=goHome;
+  try{
+    if(window.claude && claude.use){
+      Promise.resolve(claude.use('sample')).then(function(s){
+        if(!s) return; sampleFn=s; if(talkMode) setActivity(true);
+      }).catch(function(){});
+    }
+  }catch(e){}
+  try{
+    if(window.claude && claude.use){
+      Promise.resolve(claude.use('dictation')).then(function(d){
+        if(!d) return; dict=d;
+        d.onPartial(function(e){ if(curView==='talk'){ talkPartial(e.text||''); return; } spk.partial=e.text||''; renderSpeak(); });
+        d.onFinal(function(e){ if(curView==='talk'){ talkFinal(e.text||''); return; } spk.text+=e.text; spk.partial=''; renderSpeak(); });
+        d.onState(function(e){ if(curView==='talk'){ talkState(e); return; } spk.state=e.state; if(e.state==='idle') finishSpeak(e.reason); else renderSpeak(); });
+        renderSpeak();
+      }).catch(function(){});
+    }
+  }catch(e){}
+  renderHome();
+})();
+</script>
+
+</body></html>
